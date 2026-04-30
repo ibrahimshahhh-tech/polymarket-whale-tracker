@@ -1,0 +1,6 @@
+requests>=2.32
+python-dotenv>=1.0
+PyYAML>=6.0
+py-clob-client>=0.20
+python-telegram-bot==21.7
+web3>=7.0

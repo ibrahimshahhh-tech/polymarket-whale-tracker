@@ -1,0 +1,32 @@
+# env / secrets
+.env
+*.env
+secrets.env
+access_token.txt
+
+# python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# data + logs (regenerated)
+data/
+logs/
+probe/
+qr/
+*.parquet
+*.pkl
+*.csv
+*.log
+*.jsonl
+*.out
+*.lock
+nohup.out
+
+# editor / OS
+.DS_Store
+.idea/
+.vscode/
+.claude/

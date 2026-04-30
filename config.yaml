@@ -1,0 +1,43 @@
+# ── leaderboard ─────────────────────────────────────────────────────
+# We build a *dynamic* leaderboard from the last `window_hours` of trades,
+# ranking wallets by USD volume. Polymarket has no public leaderboard
+# endpoint — recent volume is a much better signal than lifetime PnL anyway
+# (lifetime whales are often retired; recent whales are *trading right now*).
+leaderboard:
+  top_n: 30
+  window_hours: 24
+  min_trade_usd: 500          # ignore noise
+  refresh_minutes: 15
+
+# ── signal engine ──────────────────────────────────────────────────
+# A signal fires when N of the top traders enter the same market+outcome
+# within `window_minutes` and aggregate USD ≥ `min_consensus_usd`.
+signal:
+  min_whales: 3
+  window_minutes: 60
+  min_consensus_usd: 5000
+  min_market_volume_24h: 50000   # ignore tiny markets — can't fill
+  cooldown_minutes_per_market: 240   # don't re-signal the same market
+
+# ── playbook (how to trade) ────────────────────────────────────────
+# Per-trade rules baked into every alert. If AUTO_TRADE=true they fire.
+playbook:
+  position_size_usd: 20
+  max_open_positions: 5
+  daily_loss_usd_cap: 50
+  tp_pct: 0.08                 # take profit at +8%
+  sl_pct: 0.05                 # stop loss at -5%
+  max_hold_hours: 48
+  exit_if_n_whales_sell: 2     # if ≥2 of the original whales reverse, dump
+  entry_slippage_pct: 0.02     # skip the trade if best ask > whale_avg + 2%
+
+# ── execution ──────────────────────────────────────────────────────
+execution:
+  poll_seconds: 30
+  trades_pages_per_poll: 4     # 4×500 = 2000 most-recent trades each cycle
+  dry_run_log_orders: true     # log even when AUTO_TRADE=false
+
+# ── alerts ─────────────────────────────────────────────────────────
+alerts:
+  quiet_hours_local: []        # e.g. [0,1,2,3,4,5] to mute 12am-6am
+  send_heartbeat_minutes: 60
